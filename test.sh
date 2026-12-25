@@ -262,6 +262,26 @@ pass_count=$((pass_count + $(echo "$logic_out" | grep -c "^PASS")))
 fail_count=$((fail_count + $(echo "$logic_out" | grep -c "^FAIL")))
 [[ "$logic_status" -ne 0 ]] && fail "all logic assertions pass" "see failures above"
 
+# ── libtci: a zero with precision 0 ─────────────────────────────────────────
+
+printf_dir=$(mktemp -d)
+cat > "$printf_dir/zero.c" <<'EOC'
+#include "libtci.h"
+
+int main(void)
+{
+    tci_printf("%.0d|%5.0x|\n", 0, 0u);
+    return (0);
+}
+EOC
+gcc -I libtci "$printf_dir/zero.c" libtci/libtci.a -o "$printf_dir/zero"
+if [[ "$("$printf_dir/zero")" == "|     |" ]]; then
+    pass "tci_printf prints no digits for a zero with precision 0"
+else
+    fail "tci_printf prints no digits for a zero with precision 0"
+fi
+rm -rf "$printf_dir"
+
 echo
 echo "Running descent headless (2s)..."
 SDL_VIDEODRIVER=dummy timeout 2 ./descent "${FIXTURES}/maze1.txt"
