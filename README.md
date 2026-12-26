@@ -22,7 +22,7 @@ cd ~/g04-practice
 bash test.sh
 ```
 
-All 29 checks must pass before the chapter is complete.
+All checks must pass before the chapter is complete.
 
 ---
 
